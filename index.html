@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Senhas</title>
+
+<style>
+body {
+    background: #101827;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 15px;
+    width: 330px;
+    text-align: center;
+    box-shadow: 0 0 20px #0008;
+}
+
+h1 {
+    color: #38bdf8;
+}
+
+input {
+    width: 90%;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    margin: 10px 0;
+}
+
+button {
+    padding: 12px;
+    margin: 7px;
+    border: none;
+    border-radius: 7px;
+    background: #0284c7;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0369a1;
+}
+
+#resultado {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🔐 Simulador de Senhas</h1>
+
+    <input type="text" id="senha"
+    placeholder="Digite uma senha">
+
+    <button onclick="verificar()">
+        Verificar senha
+    </button>
+
+    <div id="resultado"></div>
+
+    <hr>
+
+    <h3>Gerador de senhas</h3>
+
+    <input type="number" id="tamanho"
+    value="12" min="4" max="64">
+
+    <button onclick="gerar()">
+        Gerar senha
+    </button>
+
+    <p id="gerada"></p>
+
+    <button onclick="copiar()">
+        Copiar senha
+    </button>
+</div>
+
+<script>
+
+function verificar() {
+    let senha = document.getElementById("senha").value;
+    let resultado = document.getElementById("resultado");
+
+    let pontos = 0;
+
+    if (senha.length >= 8) pontos++;
+    if (/[A-Z]/.test(senha)) pontos++;
+    if (/[a-z]/.test(senha)) pontos++;
+    if (/[0-9]/.test(senha)) pontos++;
+    if (/[^A-Za-z0-9]/.test(senha)) pontos++;
+
+    if (senha.length === 0) {
+        resultado.innerHTML = "Digite uma senha!";
+        resultado.style.color = "orange";
+    } else if (pontos <= 2) {
+        resultado.innerHTML = "Senha fraca ❌";
+        resultado.style.color = "red";
+    } else if (pontos <= 4) {
+        resultado.innerHTML = "Senha média ⚠️";
+        resultado.style.color = "orange";
+    } else {
+        resultado.innerHTML = "Senha forte! ✅";
+        resultado.style.color = "#4ade80";
+    }
+}
+
+function gerar() {
+    let tamanho = Number(document.getElementById("tamanho").value);
+
+    if (!Number.isInteger(tamanho) || tamanho < 4 || tamanho > 64) {
+        alert("Escolha um tamanho entre 4 e 64.");
+        return;
+    }
+
+    let caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*";
+    let senha = "";
+
+    let valores = new Uint32Array(tamanho);
+    crypto.getRandomValues(valores);
+
+    for (let i = 0; i < tamanho; i++) {
+        senha += caracteres[valores[i] % caracteres.length];
+    }
+
+    document.getElementById("gerada").innerText = senha;
+}
+
+function copiar() {
+    let senha = document.getElementById("gerada").innerText;
+
+    if (!senha) {
+        alert("Gere uma senha primeiro!");
+        return;
+    }
+
+    navigator.clipboard.writeText(senha);
+    alert("Senha copiada!");
+}
+
+</script>
+
+</body>
+</html>
